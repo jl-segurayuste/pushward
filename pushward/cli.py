@@ -5,7 +5,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from pushward import hook, watchlist_store
+from pushward import __version__, hook, watchlist_store
 from pushward.plugin import SEVERITIES
 from pushward.report import build_report, write_json
 from pushward.runner import discover_checks, run_checks
@@ -126,6 +126,7 @@ def _cmd_watchlist(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pushward")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_scan = sub.add_parser("scan", help="Analiza un repo en busca de secretos/datos reales")
