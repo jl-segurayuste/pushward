@@ -4,11 +4,34 @@ version = "0.2.5"
 description = "Escáner pre-commit/pre-push de secretos y datos reales (IPs, nombres, entidades) antes de que lleguen a un repo — arquitectura de plugins."
 readme = "README.md"
 license = "MIT"
+authors = [{ name = "José Luis Segura Yuste" }]
+keywords = ["git-hooks", "security"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: Spanish",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Security",
+    "Topic :: Software Development :: Version Control :: Git",
+]
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2.6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4", "ruff==0.17.6"]
+
+[project.urls]
+Homepage = "https://github.com/jl-segurayuste/pushward"
+Source = "https://github.com/jl-segurayuste/pushward"
+Issues = "https://github.com/jl-segurayuste/pushward/issues"
+Changelog = "https://github.com/jl-segurayuste/pushward/releases"
 
 [project.scripts]
 pushward = "pushward.cli:main"
