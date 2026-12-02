@@ -1,5 +1,6 @@
 # pushward
 
+[![PyPI](https://img.shields.io/pypi/v/pushward.svg)](https://pypi.org/project/pushward/)
 [![CI](https://github.com/jl-segurayuste/pushward/actions/workflows/ci.yml/badge.svg)](https://github.com/jl-segurayuste/pushward/actions/workflows/ci.yml)
 [![Python 3.11–3.15](https://img.shields.io/badge/python-3.11%20%E2%80%93%203.15-blue.svg)](https://github.com/jl-segurayuste/pushward/blob/main/pyproject.toml)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](https://github.com/jl-segurayuste/pushward/blob/main/LICENSE)
@@ -46,7 +47,9 @@ siempre.
 Todavía no está en PyPI:
 
 ```bash
-pip install git+https://github.com/jl-segurayuste/pushward.git
+pipx install pushward    # recomendado para herramientas de línea de comandos
+# o bien
+pip install pushward
 ```
 
 ## Uso
