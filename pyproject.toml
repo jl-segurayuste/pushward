@@ -31,7 +31,7 @@ dev = ["pytest>=7.4", "pytest-cov>=5", "mypy==2.4.1", "ruff==0.17.6"]
 Homepage = "https://github.com/jl-segurayuste/pushward"
 Source = "https://github.com/jl-segurayuste/pushward"
 Issues = "https://github.com/jl-segurayuste/pushward/issues"
-Changelog = "https://github.com/jl-segurayuste/pushward/releases"
+Changelog = "https://github.com/jl-segurayuste/pushward/blob/main/CHANGELOG.md"
 
 [project.scripts]
 pushward = "pushward.cli:main"
