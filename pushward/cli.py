@@ -14,8 +14,22 @@ from pushward.scanner import ZERO_OID, ScanError, commits_to_push, materialize_c
 _SEVERITY_ORDER = {sev: idx for idx, sev in enumerate(SEVERITIES)}
 
 
+def _repo_dir(raw: str) -> Path | None:
+    """Ruta del argumento si es un directorio; si no, avisa por stderr y devuelve None."""
+    path = Path(raw).resolve()
+    if not path.exists():
+        print(f"error: {path} no existe", file=sys.stderr)
+        return None
+    if not path.is_dir():
+        print(f"error: {path} no es un directorio", file=sys.stderr)
+        return None
+    return path
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
-    repo_path = Path(args.path).resolve()
+    repo_path = _repo_dir(args.path)
+    if repo_path is None:
+        return 2
     only = set(args.only) if args.only else None
     skip = set(args.skip) if args.skip else None
 
@@ -88,7 +102,9 @@ def _cmd_list_checks(args: argparse.Namespace) -> int:
 
 
 def _cmd_install_hook(args: argparse.Namespace) -> int:
-    repo_path = Path(args.path).resolve()
+    repo_path = _repo_dir(args.path)
+    if repo_path is None:
+        return 2
     try:
         target = hook.install(repo_path)
     except FileExistsError as exc:
@@ -99,7 +115,9 @@ def _cmd_install_hook(args: argparse.Namespace) -> int:
 
 
 def _cmd_uninstall_hook(args: argparse.Namespace) -> int:
-    repo_path = Path(args.path).resolve()
+    repo_path = _repo_dir(args.path)
+    if repo_path is None:
+        return 2
     if hook.uninstall(repo_path):
         print("Hook desinstalado.")
         return 0

@@ -5,7 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones anteriores a la
 0.2.4 no tienen etiqueta: se publicaron solo en la rama principal.
 
-## [Sin publicar]
+## [0.2.7] — 2026-12-10
+
+### Corregido
+- `scan`, `install-hook` y `uninstall-hook` salen con código 2 y un mensaje claro por stderr
+  si la ruta no existe o no es un directorio. Antes terminaban con una traza de Python.
 
 ### Interno
 - CI: comprobación de tipos con mypy y cobertura mínima en todos los jobs de tests.
@@ -86,7 +90,7 @@ release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones an
   nombres y entidades de una watchlist propia y nombres de fichero sensibles), con arquitectura
   de plugins (entry points).
 
-[Sin publicar]: https://github.com/jl-segurayuste/pushward/compare/v0.2.6...HEAD
+[0.2.7]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.7
 [0.2.6]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.6
 [0.2.5]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.5
 [0.2.4]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.4

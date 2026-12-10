@@ -60,6 +60,7 @@ pushward scan . --staged                # solo lo que hay en stage (usado por el
 pushward scan . --json
 pushward scan . --fail-on high          # código de salida 1 si hay algo "high"
                                         # código 2 si algún check no se pudo ejecutar (análisis incompleto)
+                                        # o si la ruta no existe o no es un directorio
 pushward list-checks
 
 pushward install-hook .                 # instala un hook pre-push en este repo
