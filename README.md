@@ -125,4 +125,4 @@ ruff check .
 pytest
 ```
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md) para añadir un check nuevo.
+Ver [CONTRIBUTING.md](https://github.com/jl-segurayuste/pushward/blob/main/CONTRIBUTING.md) para añadir un check nuevo.
