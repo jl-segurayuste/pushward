@@ -5,7 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones anteriores a la
 0.2.4 no tienen etiqueta: se publicaron solo en la rama principal.
 
-## [Sin publicar]
+## [0.3.0] — 2026-12-22
 
 ### Seguridad
 - Analizar un repo ajeno podía ejecutar un programa elegido en su `.git/config`
@@ -120,6 +120,7 @@ release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones an
   nombres y entidades de una watchlist propia y nombres de fichero sensibles), con arquitectura
   de plugins (entry points).
 
+[0.3.0]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.3.0
 [0.2.7]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.7
 [0.2.6]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.6
 [0.2.5]: https://github.com/jl-segurayuste/pushward/releases/tag/v0.2.5
