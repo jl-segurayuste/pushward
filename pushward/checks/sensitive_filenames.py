@@ -7,9 +7,10 @@ from pushward.plugin import CheckResult, Finding
 
 _SENSITIVE_EXTENSIONS = {".pdf", ".docx", ".doc", ".xlsx", ".xls", ".pptx", ".odt"}
 _SENSITIVE_WORDS = re.compile(
-    r"(nomina|payroll|dni|nie|passport|pasaporte|contrato|contract"
+    # dni, nie y cv, como palabra suelta: «ingenieria.pdf» lleva «nie» dentro
+    r"((?<![^\W_])(?:dni|nie|cv)(?![^\W_])|n[oó]mina|payroll|passport|pasaporte|contrato|contract"
     r"|confidencial|confidential|salario|salary|factura|invoice"
-    r"|curriculum|cv[-_.]|expediente|historial[-_.]medico)",
+    r"|curriculum|expediente|historial[-_.]medico)",
     re.IGNORECASE,
 )
 

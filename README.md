@@ -75,13 +75,16 @@ El hook `pre-push` revisa **el contenido de cada commit que se sube**, no el ár
 un secreto añadido en un commit y quitado en el siguiente también se ve (viaja en el historial).
 Bloquea el push si hay algo `high`, si un check falla al ejecutarse o si no puede saber qué se va
 a subir (por ejemplo, un `push --force` sobre un remoto con commits que no tienes: entonces revisa
-todo lo que no esté ya en ningún remoto conocido).
+todo lo que no esté ya en ese remoto). También revisa el mensaje de cada commit.
+
+Si instalaste el hook con la 0.2.7 o anterior, vuelve a ejecutar `pushward install-hook .`: el nuevo
+sabe a qué remoto subes, y lo que solo está en otro (uno privado, por ejemplo) también se revisa.
 
 ## Checks incluidos
 
 | Check | Qué detecta |
 |---|---|
-| `secrets` | Claves privadas (también cifradas y PGP), tokens AWS/GitHub/Slack/OpenAI/Anthropic, JWT, asignaciones de credenciales en claro (Python, YAML, `.env`, `export`, JS, PowerShell, JSON) |
+| `secrets` | Claves privadas (también cifradas y PGP), tokens AWS/GitHub/GitLab/Google/Slack/Stripe/npm/PyPI/Hugging Face/Telegram/OpenAI/Anthropic, JWT, contraseñas en una URL, asignaciones de credenciales en claro (Python, YAML, `.env`, `export`, JS, PowerShell, JSON, Dockerfile) |
 | `private_ips` | IPs de rangos privados (10.x, 172.16-31.x, 192.168.x) |
 | `watchlist` | Nombres/empresas/dominios reales que tú has marcado como "nunca en un repo" |
 | `dni_pattern` | DNI/NIE español con dígito de control válido (no marca placeholders tipo `12345678A`) |

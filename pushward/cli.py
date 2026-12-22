@@ -10,6 +10,7 @@ from pushward.plugin import SEVERITIES
 from pushward.report import build_report, write_json
 from pushward.runner import discover_checks, run_checks
 from pushward.scanner import ZERO_OID, ScanError, commits_to_push, materialize_commits
+from pushward.terminal import printable
 
 _SEVERITY_ORDER = {sev: idx for idx, sev in enumerate(SEVERITIES)}
 
@@ -33,7 +34,17 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     only = set(args.only) if args.only else None
     skip = set(args.skip) if args.skip else None
 
-    results = run_checks(repo_path, staged=args.staged, only=only, skip=skip)
+    unknown = ((only or set()) | (skip or set())) - set(discover_checks())
+    if unknown:
+        print(f"error: check(s) desconocido(s): {', '.join(sorted(unknown))} "
+              "(ver `pushward list-checks`)", file=sys.stderr)
+        return 2
+
+    try:
+        results = run_checks(repo_path, staged=args.staged, only=only, skip=skip)
+    except ScanError as exc:
+        print(f"error: {printable(str(exc))}", file=sys.stderr)
+        return 2
     report = build_report(repo_path, results)
 
     if args.json:
@@ -72,10 +83,10 @@ def _cmd_pre_push_hook(args: argparse.Namespace) -> int:
             if local_oid == ZERO_OID:
                 continue  # se está borrando una rama, nada que subir
             try:
-                commits = commits_to_push(repo_path, local_oid, remote_oid)
+                commits = commits_to_push(repo_path, local_oid, remote_oid, args.remote)
                 files.extend(materialize_commits(repo_path, commits, root))
             except ScanError as exc:
-                print(f"pushward: no se pudo revisar el push, se bloquea: {exc}", file=sys.stderr)
+                print(f"pushward: no se pudo revisar el push, se bloquea: {printable(str(exc))}", file=sys.stderr)
                 return 1
 
         if not files:
@@ -107,7 +118,7 @@ def _cmd_install_hook(args: argparse.Namespace) -> int:
         return 2
     try:
         target = hook.install(repo_path)
-    except FileExistsError as exc:
+    except (FileExistsError, hook.NotARepoError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
     print(f"Hook instalado: {target}")
@@ -118,7 +129,12 @@ def _cmd_uninstall_hook(args: argparse.Namespace) -> int:
     repo_path = _repo_dir(args.path)
     if repo_path is None:
         return 2
-    if hook.uninstall(repo_path):
+    try:
+        removed = hook.uninstall(repo_path)
+    except hook.NotARepoError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    if removed:
         print("Hook desinstalado.")
         return 0
     print("No había ningún hook de pushward instalado.")
@@ -157,6 +173,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_scan.set_defaults(func=_cmd_scan)
 
     p_hook = sub.add_parser("pre-push-hook", help="Invocado por el hook instalado (lee refs de stdin)")
+    p_hook.add_argument("remote", nargs="?", help="Remoto al que se sube (lo pasa git)")
+    p_hook.add_argument("url", nargs="?", help="URL del remoto (lo pasa git)")
     p_hook.set_defaults(func=_cmd_pre_push_hook)
 
     p_list = sub.add_parser("list-checks", help="Lista los checks instalados")

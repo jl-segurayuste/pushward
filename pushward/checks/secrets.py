@@ -16,17 +16,27 @@ _PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     # solo veía las sk-<alfanumérico> de antes.
     ("Clave de API de OpenAI/Anthropic",
      re.compile(r"\bsk-(?:(?:proj|svcacct|admin|ant-api\d+|ant-admin\d+)-)?[A-Za-z0-9_-]{20,}"), "high"),
+    ("Token de GitLab", re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}"), "high"),
+    ("Clave de API de Google", re.compile(r"\bAIza[A-Za-z0-9_-]{35}\b"), "high"),
+    ("Clave de Stripe", re.compile(r"\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b"), "high"),
+    ("Token de npm", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"), "high"),
+    ("Token de PyPI", re.compile(r"\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}"), "high"),
+    ("Token de Hugging Face", re.compile(r"\bhf_[A-Za-z0-9]{34,}\b"), "high"),
+    ("Token de bot de Telegram", re.compile(r"(?<!\d)\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])"), "high"),
+    # postgres://usuario:clave@servidor. Sin variables (${X}, {x}, <clave>) ni clave igual al usuario.
+    ("Contraseña en una URL",
+     re.compile(r"\b[a-z][a-z0-9+]{1,20}://([^\s:/@'\"]{1,64}):(?!\1@)([^\s:/@'\"${}<>*%]{4,128})@[\w.-]"), "medium"),
     ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"), "medium"),
 ]
 
 _ASSIGNMENT = re.compile(
     r"""(?imx)
-    ^\s*[{\[,]?\s*
+    ^\s*+(?:[{\[,]|-\s)?\s*+
     # export X=… (shell), const/let/var (JS), $x = … (PowerShell/PHP/Perl), "x": … (JSON)
-    (?:(?:export|const|let|var|readonly|declare|local|my)\s+)?
+    (?:(?:export|const|let|var|readonly|declare|local|my|ENV|ARG|set)\s+)?
     [$@]?["']?
     (?:
-        [\w.]*(?P<keyword>password|passwd|secret|api_key|apikey|token)["']?
+        [\w.-]*(?P<keyword>password|passwd|secret|api[_-]key|apikey|access[_-]key|private[_-]key|token)["']?
         |
         # dict["password"] = ..., os.environ['API_TOKEN'] = ... -- la clave va
         # entre corchetes y comillas, no como identificador suelto.
@@ -92,7 +102,8 @@ class SecretsCheck:
                 if m:
                     keyword = m.group("keyword") or m.group("keyword_bracket")
                     quoted, unquoted = m.group("quoted"), m.group("unquoted")
-                    if quoted is None and _CODE_LIKE.search(unquoted):
+                    # En un .env no hay código: ahí `CLAVE=abc.def(1)` es el valor tal cual
+                    if quoted is None and not path.name.startswith(".env") and _CODE_LIKE.search(unquoted):
                         value = None
                     else:
                         value = quoted if quoted is not None else unquoted

@@ -5,6 +5,36 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 release en GitHub; desde la 0.2.6, también su paquete en PyPI. Las versiones anteriores a la
 0.2.4 no tienen etiqueta: se publicaron solo en la rama principal.
 
+## [Sin publicar]
+
+### Seguridad
+- Analizar un repo ajeno podía ejecutar un programa elegido en su `.git/config`
+  (`core.fsmonitor`). Ahora se anula en todas las llamadas a git.
+- El hook daba por revisados los commits que ya estaban en **cualquier** remoto: algo subido antes a
+  uno privado se publicaba después en uno público sin mirarlo. Ahora solo descuenta los del remoto
+  al que se sube. **Hay que volver a ejecutar `pushward install-hook`** en los repos donde ya estaba.
+- `scan` salía con código 0 y «0 hallazgos» si la carpeta no era un repo de git o git fallaba, y
+  con `--only`/`--skip` mal escritos. Ahora sale con 2.
+- `scan --staged` leía el fichero del árbol de trabajo en vez de lo que hay en stage, y se saltaba
+  los ficheros renombrados y modificados a la vez.
+- Se saltaban los ficheros con tabuladores, comillas o saltos de línea en el nombre, los que están
+  en UTF-16 (los que crea `>` en PowerShell) y, en el hook, los nombres sensibles cuyo contenido ya
+  se había visto con otro nombre.
+- El hook se instalaba en `.git/hooks` aunque git use otra carpeta (`core.hooksPath`, worktrees,
+  submódulos): no llegaba a ejecutarse.
+- Una línea muy larga de espacios o un enlace a `/dev/zero` dejaban el análisis colgado.
+- Los nombres y textos de ficheros ajenos se escapan al mostrarlos: podían llevar secuencias que
+  borran líneas de la terminal y esconder un hallazgo.
+
+### Añadido
+- El hook revisa también el mensaje de cada commit.
+- Tokens de GitLab, Google, Stripe, npm, PyPI, Hugging Face y bots de Telegram, contraseñas dentro
+  de una URL (`postgres://usuario:clave@…`) y asignaciones con guiones (`client-secret:`), en listas
+  YAML y en `ENV`/`ARG` de un Dockerfile.
+
+### Corregido
+- `sensitive_filenames` ya no marca «ingenieria.pdf» por contener «nie».
+
 ## [0.2.7] — 2026-12-10
 
 ### Corregido

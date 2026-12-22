@@ -50,7 +50,7 @@ def test_read_text_fichero_inexistente_devuelve_none(tmp_path):
 
 def test_read_text_binario_devuelve_none(tmp_path):
     p = tmp_path / "bin.dat"
-    p.write_bytes(b"\xff\xfe\x00\x01binary")
+    p.write_bytes(b"\x89PNG\x00\x01binary")
     assert read_text(p) is None
 
 

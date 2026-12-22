@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import tempfile
 import traceback
 from importlib.metadata import entry_points
 from pathlib import Path
 
 from pushward.plugin import Check, CheckResult
-from pushward.scanner import list_files
+from pushward.scanner import list_files, materialize_staged
 
 ENTRY_POINT_GROUP = "pushward.checks"
 
@@ -30,9 +31,14 @@ def run_checks(
     if skip:
         names -= skip
 
-    if files is None:
-        files = list_files(repo_path, staged=staged)
+    if files is None and staged:
+        with tempfile.TemporaryDirectory(prefix="pushward-") as tmp:
+            root = Path(tmp)
+            return _run(checks, names, materialize_staged(repo_path, root), root)
+    return _run(checks, names, list_files(repo_path) if files is None else files, repo_path)
 
+
+def _run(checks: dict[str, type[Check]], names: set[str], files: list[Path], repo_path: Path) -> list[CheckResult]:
     results = []
     for name in sorted(names):
         try:

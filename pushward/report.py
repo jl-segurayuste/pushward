@@ -6,6 +6,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from pushward.plugin import SEVERITIES, CheckResult, Finding
+from pushward.terminal import printable
 
 _SEVERITY_ORDER = {sev: idx for idx, sev in enumerate(SEVERITIES)}
 
@@ -52,7 +53,7 @@ class Report(BaseModel):
         if parts:
             summary += " — " + ", ".join(parts)
         lines.append(summary)
-        return "\n".join(lines)
+        return "\n".join(printable(line) for line in lines)
 
 
 def build_report(repo_path: Path, results: list[CheckResult]) -> Report:
